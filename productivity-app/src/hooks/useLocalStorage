@@ -1,0 +1,27 @@
+import { useState, useEffect } from 'react';
+
+// This magical hook acts exactly like useState, but it instantly 
+// saves and retrieves data from your browser's local storage.
+export function useLocalStorage(key, initialValue) {
+  // 1. Get initial value from local storage OR use the default
+  const [value, setValue] = useState(() => {
+    try {
+      const item = window.localStorage.getItem(key);
+      return item ? JSON.parse(item) : initialValue;
+    } catch (error) {
+      console.warn(`Error reading localStorage key "${key}":`, error);
+      return initialValue;
+    }
+  });
+
+  // 2. Whenever the value changes, instantly update local storage
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      console.warn(`Error setting localStorage key "${key}":`, error);
+    }
+  }, [key, value]);
+
+  return [value, setValue];
+}
